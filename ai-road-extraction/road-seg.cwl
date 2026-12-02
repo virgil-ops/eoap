@@ -113,7 +113,7 @@ $graph:
   id: process
   requirements:
     DockerRequirement:
-      dockerPull: docker.io/stormbreaker0/road-seg-process:1.0.0
+      dockerPull: registry.services.meeo.it/gda_app/gda_app_proj_repo/abbs/eoap-eotdl:1.0.0-process
     NetworkAccess:
       networkAccess: true
     ResourceRequirement:
