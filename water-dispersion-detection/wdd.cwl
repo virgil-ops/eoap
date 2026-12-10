@@ -64,7 +64,7 @@ $graph:
     ResourceRequirement:
       coresMin: 1
       ramMin: 512
-  baseCommand: [python, service/stage_in.py]
+  baseCommand: [python, /app/service/stage_in.py]
   inputs:
     start_date:
       type: string
@@ -107,7 +107,7 @@ $graph:
     EnvVarRequirement:
       envDef:
         WDD_SKIP_S3: "1"
-  baseCommand: [python, service/process_eoap.py]
+  baseCommand: [python, /app/service/process_eoap.py]
   inputs:
     staged_dir:
       type: Directory
@@ -136,8 +136,8 @@ $graph:
     NetworkAccess:
       networkAccess: false
     ResourceRequirement:
-      ramMin: 512
       coresMin: 1
+      ramMin: 512
   baseCommand: [python, /app/stage_out.py]
   inputs:
     input_dir:
