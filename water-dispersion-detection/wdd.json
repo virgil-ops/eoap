@@ -1,0 +1,92 @@
+{
+  "processDescription": {
+    "processID": "water-dispersion-detector",
+    "version": "0.0.14",
+    "title": "Water Dispersion Detector (stage-in / process / stage-out)",
+    "description": "Split EOAP workflow. Stage-in fetches optical + ERA; process runs WI/leak\nand writes summary.json + stageout-manifest.json + zip; shared stage-out\ncreates the STAC Catalog Directory for DPH persistence.\n",
+    "keywords": [
+      "water",
+      "leak",
+      "NDVI",
+      "LST",
+      "Sentinel-2",
+      "Landsat",
+      "ERA5",
+      "DestinE",
+      "EOAP"
+    ],
+    "metadata": [
+      {
+        "title": "GDA APP process setup",
+        "href": "https://app-gda.esa.int/process-setup"
+      },
+      {
+        "title": "EO Application Package resources (eoap.github.io)",
+        "href": "https://eoap.github.io"
+      },
+      {
+        "title": "APEx EOAP writer guide",
+        "href": "https://esa-apex.github.io/apex_documentation/guides/eoap_writer_guide.html"
+      }
+    ],
+    "inputs": {
+      "start_date": {
+        "title": "Optical series start YYYY-MM-DD",
+        "description": "",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "stop_date": {
+        "title": "Optical series stop YYYY-MM-DD",
+        "description": "",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "bbox": {
+        "title": "AOI bbox W,S,E,N",
+        "description": "",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "lines": {
+        "title": "Network lines GeoJSON",
+        "description": "",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "outputs": {
+      "catalog_uri": {
+        "title": "catalog_uri",
+        "description": "",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "jobControlOptions": [
+      "async-execute"
+    ],
+    "outputTransmission": [
+      "reference"
+    ],
+    "owner": "EarthGraph"
+  },
+  "executionUnit": {
+    "type": "application/cwl+yaml",
+    "href": "https://raw.githubusercontent.com/earthgraph/eoap-wdd/refs/heads/main/wdd/wdd.cwl"
+  }
+}
