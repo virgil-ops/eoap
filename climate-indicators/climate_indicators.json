@@ -1,0 +1,90 @@
+{
+  "processDescription": {
+    "processID": "climate-indicators",
+    "version": "2.0.0",
+    "title": "Climate Indicators",
+    "description": "Calculates climate indicators from ERA5-Land monthly WCS observations using a staged EOAP workflow. DPH persists the STAC Catalog and declared result assets.",
+    "keywords": [
+      "climate",
+      "climate indicators",
+      "ERA5-Land",
+      "WCS",
+      "EOAP"
+    ],
+    "inputs": {
+      "bbox": {
+        "title": "Bounding box",
+        "description": "Bounding box in west,south,east,north order (EPSG:4326).",
+        "minOccurs": 0,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "geometry": {
+        "title": "Search geometry",
+        "description": "Optional Point or Polygon geometry in WKT; provide this or bbox, not both.",
+        "minOccurs": 0,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "indicator": {
+        "title": "Climate indicator",
+        "description": "Indicator subdataset identifier, for example CDD or Rx5day.",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "start_date": {
+        "title": "Start date",
+        "description": "Start date normalized to YYYY-MM",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "end_date": {
+        "title": "End date",
+        "description": "End date normalized to YYYY-MM",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "time_aggregation": {
+        "title": "Time aggregation",
+        "description": "Monthly, quarterly, or yearly aggregation.",
+        "minOccurs": 1,
+        "maxOccurs": 1,
+        "schema": {
+          "type": "string",
+          "enum": ["M", "Q", "Y"]
+        }
+      }
+    },
+    "outputs": {
+      "catalog_uri": {
+        "title": "Climate indicator results",
+        "description": "DPH artifact URL for the STAC Catalog and declared result assets.",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "jobControlOptions": ["async-execute"],
+    "outputTransmission": ["reference"]
+  },
+  "executionUnit": {
+    "type": "application/cwl+yaml",
+    "href": "./climate-indicators.cwl"
+  }
+}
