@@ -1,7 +1,7 @@
 cwlVersion: v1.2
 $namespaces:
   s: https://schema.org/
-s:softwareVersion: 0.1.7
+s:softwareVersion: 2.0.0
 
 $graph:
 - class: Workflow
@@ -23,20 +23,18 @@ $graph:
       label: Image source
       doc: Use the basemap or Sentinel-2 L2A imagery.
     sensitivity:
-      type: float
-      default: 0.1
+      type: string
+      default: "0.1"
       label: Sensitivity
       doc: Road-probability threshold between 0 and 1.
     start_date:
-      type: ["null", string]
-      default: null
+      type: string
       label: Start date
-      doc: Required for Sentinel-2, in YYYY-MM-DD format.
+      doc: Initial sensing date, in YYYY-MM-DD format.
     end_date:
-      type: ["null", string]
-      default: null
+      type: string
       label: End date
-      doc: Required for Sentinel-2, in YYYY-MM-DD format.
+      doc: Final sensing date, in YYYY-MM-DD format.
   outputs:
     catalog_uri:
       type: Directory
@@ -68,12 +66,12 @@ $graph:
   id: stage-in
   requirements:
     DockerRequirement:
-      dockerPull: docker.io/stormbreaker0/road-seg-stage-in:1.0.0
+      dockerPull: registry.services.meeo.it/gda_app/gda_app_proj_repo/abbs/eoap-eotdl:2.0.0-stage-in
     NetworkAccess:
       networkAccess: true
     ResourceRequirement:
       coresMin: 1
-      ramMin: 2048
+      ramMin: 1024
   baseCommand: [python, /app/stage_in.py]
   inputs:
     bbox:
@@ -89,13 +87,11 @@ $graph:
       inputBinding:
         prefix: --source
     start_date:
-      type: ["null", string]
-      default: null
+      type: string
       inputBinding:
         prefix: --start-date
     end_date:
-      type: ["null", string]
-      default: null
+      type: string
       inputBinding:
         prefix: --end-date
     outdir:
@@ -113,12 +109,12 @@ $graph:
   id: process
   requirements:
     DockerRequirement:
-      dockerPull: registry.services.meeo.it/gda_app/gda_app_proj_repo/abbs/eoap-eotdl:1.0.0-process
+      dockerPull: registry.services.meeo.it/gda_app/gda_app_proj_repo/abbs/eoap-eotdl:2.0.0-process
     NetworkAccess:
       networkAccess: true
     ResourceRequirement:
       coresMin: 1
-      ramMin: 2048
+      ramMin: 512
   baseCommand: [python, /app/process.py]
   inputs:
     source_dir:
@@ -126,8 +122,8 @@ $graph:
       inputBinding:
         prefix: --source-dir
     sensitivity:
-      type: float
-      default: 0.1
+      type: string
+      default: "0.1"
       inputBinding:
         prefix: --sensitivity
     outdir:

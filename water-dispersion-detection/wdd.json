@@ -2,8 +2,8 @@
   "processDescription": {
     "processID": "water-dispersion-detector",
     "version": "0.0.14",
-    "title": "Water Dispersion Detector (stage-in / process / stage-out)",
-    "description": "Split EOAP workflow. Stage-in fetches optical + ERA; process runs WI/leak\nand writes summary.json + stageout-manifest.json + zip; shared stage-out\ncreates the STAC Catalog Directory for DPH persistence.\n",
+    "title": "Water Dispersion Detector",
+    "description": "Unsupervised water-network leak screening (Sentinel-2 / Landsat NDVI+LST, DestinE ERA5-Land, corridor scoring). EOAP split: stage-in (01+05b) \u2192 process (02\u201306 + zip/summary/manifest) \u2192 shared DPH STAC stage-out. Slim inputs: start_date, stop_date, bbox, lines. DPH persists the STAC Catalog, Items, and declared science assets.",
     "keywords": [
       "water",
       "leak",
@@ -31,46 +31,52 @@
     ],
     "inputs": {
       "start_date": {
-        "title": "Optical series start YYYY-MM-DD",
-        "description": "",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "title": "Optical series start",
+        "description": "Start of Sentinel/Landsat STAC window (YYYY-MM-DD).",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "date",
+          "maxDate": "today"
+        },
+        "dependencies": [
+          ["start_date", "<=", "stop_date"]
+        ],
+        "required": true
       },
       "stop_date": {
-        "title": "Optical series stop YYYY-MM-DD",
-        "description": "",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "title": "Optical series stop",
+        "description": "End of Sentinel/Landsat STAC window (YYYY-MM-DD).",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "date",
+          "maxDate": "today"
+        },
+         "required": true
       },
       "bbox": {
-        "title": "AOI bbox W,S,E,N",
-        "description": "",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "title": "AOI bbox",
+        "description": "WGS84 envelope as W,S,E,N (max. 100sqkm)",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "simplemap",
+          "maxArea": 100
+        },
+        "required": true
       },
       "lines": {
         "title": "Network lines GeoJSON",
-        "description": "",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "description": "Inline GeoJSON text: FeatureCollection, LineString, or MultiLineString (WGS84).",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "text"
+        },
+        "required": true
       }
     },
     "outputs": {
       "catalog_uri": {
-        "title": "catalog_uri",
-        "description": "",
+        "title": "Water Dispersion Detector results",
+        "description": "DPH artifact URL for the STAC Catalog, Items, and declared science assets.",
         "schema": {
           "type": "string",
           "format": "uri"

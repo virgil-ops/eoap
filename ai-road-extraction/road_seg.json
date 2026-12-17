@@ -1,67 +1,85 @@
 {
   "processDescription": {
     "processID": "ai-road-extraction",
-    "version": "0.1.7",
+    "version": "2.0.0",
     "title": "AI Road Extraction",
-    "description": "Extracts georeferenced binary road masks from basemap or Sentinel-2 L2A imagery. DPH manages the STAC catalog, artifacts, and optional object-store upload.",
+    "description": "Extracts road networks from ESRI basemap or any Sentinel-2 L2A satellite imagery to generate road binary maps, supporting applications like urban planning and monitoring",
+    "longDescription": "The AI Road Extraction identifies and extracts road networks from ESRI basemap or Sentinel-2 L2A satellite imagery. It is a U-Net model with a Resnet50 backbone for road segmentation, trained on the Deep Globe Road Extraction dataset. It generates a 1024x1024 crisp binary map where 1 represents roads and 0 indicates no roads",
     "keywords": [
-      "road extraction",
-      "road segmentation",
+      "Road extraction",
+      "Segmentation",
       "Sentinel-2",
-      "Earth observation"
+      "Earth observation",
+      "Artificial Intelligence",
+      "Networks",
+      "Mask"
     ],
     "inputs": {
       "bbox": {
-        "title": "Area of interest",
-        "description": "Bounding box in west,south,east,north order (EPSG:4326), at most 100 km2.",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "title": "Geometry",
+        "description": "Draw the area of interest (max. 100sqkm) on the map.",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "simplemap",
+          "maxArea": 100
+        },
+        "required": true
       },
       "source": {
         "title": "Image source",
-        "description": "Choose basemap or Sentinel-2 L2A imagery.",
-        "minOccurs": 0,
-        "maxOccurs": 1,
+        "description": "layer",
         "schema": {
           "type": "string",
-          "enum": [
-            "Sentinel2L2AImagery"
+          "oneOf": [
+            {
+              "const": "Sentinel2L2AImagery",
+              "title": "Sentinel-2 L2A Imagery"
+            }
           ],
           "default": "Sentinel2L2AImagery"
-        }
+        },
+        "required": true
       },
       "sensitivity": {
         "title": "Sensitivity",
         "description": "Road-probability threshold between 0 and 1.",
-        "minOccurs": 0,
-        "maxOccurs": 1,
         "schema": {
-          "type": "number",
+          "type": "string",
+          "format": "number",
           "minimum": 0,
           "maximum": 1,
-          "default": 0.1
-        }
+          "default": 0.1,
+          "step": 0.01
+        },
+        "required": true
       },
       "start_date": {
         "title": "Start date",
-        "description": "Required for Sentinel-2, in YYYY-MM-DD format.",
-        "minOccurs": 0,
-        "maxOccurs": 1,
+        "description": "Initial sensing date for the time period of data analysis",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "date",
+          "minDate": "2015-06-27",
+          "maxDate": "today"
+        },
+        "dependencies": [
+          ["start_date", "<=", "end_date"]
+        ],
+        "required": true
       },
       "end_date": {
         "title": "End date",
-        "description": "Required for Sentinel-2, in YYYY-MM-DD format.",
-        "minOccurs": 0,
-        "maxOccurs": 1,
+        "description": "Final sensing date for the time period of data analysis",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "date",
+          "minDate": "2015-06-27",
+          "maxDate": "today"
+        },
+        "dependencies": [
+          ["end_date", ">=", "start_date"]
+        ],
+        "required": true
       }
     },
     "outputs": {
@@ -84,6 +102,6 @@
   },
   "executionUnit": {
     "type": "application/cwl+yaml",
-    "href": "https://git.services.meeo.it/gda_app/gda_app_proj_repo/dph/-/raw/main/lib/processors/ai-road-extraction/road-seg.cwl"
+    "href": "https://raw.githubusercontent.com/virgil-ops/eoap/refs/heads/main/ai-road-extraction/road_seg.cwl"
   }
 }

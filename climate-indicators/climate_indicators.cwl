@@ -12,33 +12,27 @@ $graph:
     indicator offline, and packages results in a shared DPH STAC Catalog.
   inputs:
     bbox:
-      type: ["null", "string"]
-      default: null
+      type: string
       label: Bounding box
-      doc: Optional bounding box as west,south,east,north.
-    geometry:
-      type: ["null", "string"]
-      default: null
-      label: Search geometry
-      doc: Optional Point or Polygon geometry in WKT; provide bbox or geometry.
+      doc: Bounding box as west,south,east,north.
     indicator:
       type: string
       label: Climate indicator
-      doc: Indicator subdataset identifier, for example CDD or Rx5day.
+      doc: Indicator subdataset identifier
     start_date:
       type: string
       label: Start date
-      doc: DPH sends YYYY-MM-DD; processing uses only YYYY-MM.
+      doc: Initial sensing date.
     end_date:
       type: string
       label: End date
-      doc: DPH sends YYYY-MM-DD; processing uses only YYYY-MM.
+      doc: Final sensing date.
     time_aggregation:
       type:
         type: enum
         symbols: [M, Q, Y]
       label: Time aggregation
-      doc: Monthly, quarterly, or yearly aggregation.
+      doc: Option to aggregate data by month, quarter, or year.
   outputs:
     catalog_uri:
       type: Directory
@@ -50,7 +44,6 @@ $graph:
       run: "#stage-in"
       in:
         bbox: bbox
-        geometry: geometry
         indicator: indicator
         start_date: start_date
         end_date: end_date
@@ -76,18 +69,14 @@ $graph:
       networkAccess: true
     ResourceRequirement:
       coresMin: 1
-      ramMin: 2048
+      ramMin: 512
   baseCommand: [python, /app/stage_in.py]
   inputs:
     bbox:
-      type: ["null", "string"]
+      type: string
       inputBinding:
         prefix: --bbox=
         separate: false
-    geometry:
-      type: ["null", "string"]
-      inputBinding:
-        prefix: --geometry
     indicator:
       type: string
       inputBinding:
@@ -153,7 +142,7 @@ $graph:
       networkAccess: false
     ResourceRequirement:
       coresMin: 1
-      ramMin: 512
+      ramMin: 256
   baseCommand: [python, /app/stage_out.py]
   inputs:
     input_dir:

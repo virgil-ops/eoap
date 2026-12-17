@@ -3,7 +3,8 @@
     "processID": "climate-indicators",
     "version": "2.0.0",
     "title": "Climate Indicators",
-    "description": "Calculates climate indicators from ERA5-Land monthly WCS observations using a staged EOAP workflow. DPH persists the STAC Catalog and declared result assets.",
+    "description": "Calculates climate indicators from ERA5-Land monthly WCS observations using a staged EOAP workflow.",
+    "longDescription": "The Climate Indicators Processor calculates climate variables, indices, and anomalies using ERA5 Land variables (2m temperature and precipitation) and ISIMIP CMIP6 climate models. Processing is performed through a Python script in a Dockerized environment. The output consists of GeoTIFF files, offering global coverage with a spatial resolution of approximately 9 kilometers for reanalysis data and quarter-degree resolution for climate projections",
     "keywords": [
       "climate",
       "climate indicators",
@@ -13,67 +14,117 @@
     ],
     "inputs": {
       "bbox": {
-        "title": "Bounding box",
-        "description": "Bounding box in west,south,east,north order (EPSG:4326).",
-        "minOccurs": 0,
-        "maxOccurs": 1,
+        "title": "Geometry",
+        "description": "Draw the area of interest (max. 100sqkm) on the map.",
         "schema": {
-          "type": "string"
-        }
-      },
-      "geometry": {
-        "title": "Search geometry",
-        "description": "Optional Point or Polygon geometry in WKT; provide this or bbox, not both.",
-        "minOccurs": 0,
-        "maxOccurs": 1,
-        "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "format": "simplemap",
+          "maxArea": 100
+        },
+        "required": true
       },
       "indicator": {
         "title": "Climate indicator",
-        "description": "Indicator subdataset identifier, for example CDD or Rx5day.",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "description": "Indicator subdataset identifier",
         "schema": {
-          "type": "string"
-        }
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "CDD",
+              "title": "Consecutive Dry Days"
+            },
+            {
+              "const": "CWD",
+              "title": "Consecutive Wet Days"
+            },
+            {
+              "const": "HWN",
+              "title": "Number of heatwaves"
+            },
+            {
+              "const": "HWN",
+              "title": "Frequency of heatwaves"
+            },
+            {
+              "const": "R20mm",
+              "title": "Number of Rainy Days with Daily Precipitation Exceeding 20mm"
+            },
+            {
+              "const": "R95p",
+              "title": "Percentage of Total Precipitation Due to Heavy Events"
+            },
+            {
+              "const": "Rx5day",
+              "title": "Maximum 5-day Rainfall"
+            },
+            {
+              "const": "SU",
+              "title": "Summer Days"
+            },
+            {
+              "const": "TR",
+              "title": "Tropical Nights"
+            },
+            {
+              "const": "Tx99p",
+              "title": "Days with Maximum Temperature Exceeding the 99th Percentile"
+            }
+          ]
+        },
+        "required": true
       },
       "start_date": {
         "title": "Start date",
-        "description": "Start date normalized to YYYY-MM",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "description": "Initial sensing date for the time period of data analysis",
         "schema": {
           "type": "string",
           "format": "date"
-        }
+        },
+        "dependencies": [
+          ["start_date", "<=", "end_date"]
+        ],
+        "required": true
       },
       "end_date": {
         "title": "End date",
-        "description": "End date normalized to YYYY-MM",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "description": "Final sensing date for the time period of data analysis",
         "schema": {
           "type": "string",
-          "format": "date"
-        }
+          "format": "date",
+          "maxDate": "today"
+        },
+        "dependencies": [
+          ["end_date", ">=", "start_date"]
+        ],
+        "required": true
       },
       "time_aggregation": {
         "title": "Time aggregation",
-        "description": "Monthly, quarterly, or yearly aggregation.",
-        "minOccurs": 1,
-        "maxOccurs": 1,
+        "description": "Option to aggregate data by month, quarter, or year",
         "schema": {
           "type": "string",
-          "enum": ["M", "Q", "Y"]
-        }
+          "oneOf": [
+            {
+              "const": "M",
+              "title": "Monthly"
+            },
+            {
+              "const": "Q",
+              "title": "Quarterly"
+            },
+            {
+              "const": "Y",
+              "title": "Yearly"
+            }
+          ]
+        },
+        "required": true
       }
     },
     "outputs": {
       "catalog_uri": {
         "title": "Climate indicator results",
-        "description": "DPH artifact URL for the STAC Catalog and declared result assets.",
+        "description": "GDA APP - DPH artifact URL for the STAC Catalog and declared result assets.",
         "schema": {
           "type": "string",
           "format": "uri"
@@ -85,6 +136,6 @@
   },
   "executionUnit": {
     "type": "application/cwl+yaml",
-    "href": "./climate-indicators.cwl"
+    "href": "https://raw.githubusercontent.com/virgil-ops/eoap/refs/heads/main/climate-indicators/climate_indicators.cwl"
   }
 }

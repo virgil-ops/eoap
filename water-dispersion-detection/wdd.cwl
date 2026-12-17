@@ -137,7 +137,7 @@ $graph:
       networkAccess: false
     ResourceRequirement:
       coresMin: 1
-      ramMin: 512
+      ramMin: 256
   baseCommand: [python, /app/stage_out.py]
   inputs:
     input_dir:
