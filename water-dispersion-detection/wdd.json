@@ -93,6 +93,6 @@
   },
   "executionUnit": {
     "type": "application/cwl+yaml",
-    "href": "https://raw.githubusercontent.com/earthgraph/eoap-wdd/refs/heads/main/wdd/wdd.cwl"
+    "href": "https://raw.githubusercontent.com/virgil-ops/eoap/refs/heads/main/water-dispersion-detection/wdd.cwl"
   }
 }
